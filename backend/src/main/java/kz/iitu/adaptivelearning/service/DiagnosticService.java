@@ -26,6 +26,7 @@ public class DiagnosticService {
 
     public DiagnosticResult submit(Long courseId, DiagnosticSubmitRequest request) {
         User user=current.requireUser(); DiagnosticView view=get(courseId);
+        if(view.questions().isEmpty() || request.answers()==null || view.questions().stream().anyMatch(q->!Set.of("A","B","C","D").contains(Objects.toString(request.answers().get(q.questionId()),"")))) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"Diagnostic requires all questions to be answered");
         Map<Long,List<DiagnosticQuestion>> byTopic=new LinkedHashMap<>();
         for (DiagnosticQuestion q:view.questions()) byTopic.computeIfAbsent(q.topicId(),k->new ArrayList<>()).add(q);
         List<WeakTopic> results=new ArrayList<>(); int totalCorrect=0,total=0;
