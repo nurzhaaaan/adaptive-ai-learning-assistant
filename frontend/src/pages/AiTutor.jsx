@@ -1,3 +1,7 @@
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import {useLanguage} from '../state/language';
 import React, {
   useEffect,
@@ -272,7 +276,7 @@ export default function AiTutor() {
                     whiteSpace: "pre-wrap",
                   }}
                 >
-                  {item.text}
+                  {item.role==='ai'&&!item.error?<div style={{whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.65,maxWidth:'100%',minWidth:0}}><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]} components={{pre:({children})=><pre style={{overflowX:'auto',maxWidth:'100%'}}>{children}</pre>,div:({children,...props})=><div {...props} style={{overflowX:'auto',maxWidth:'100%'}}>{children}</div>}}>{item.text}</ReactMarkdown></div>:item.text}
                 </div>
 
                 {item.meta && (
