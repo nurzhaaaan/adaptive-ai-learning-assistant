@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
+import {useLanguage} from "../state/language";
 
 import {
   AlertTriangle,
@@ -16,6 +17,7 @@ import {
 
 export default function Diagnostic() {
   const { courseId } = useParams();
+  const {lang}=useLanguage(); const l=(k,e,r)=>({KZ:k,EN:e,RU:r}[lang]);
 
   const [diagnostic, setDiagnostic] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -61,7 +63,7 @@ export default function Diagnostic() {
   async function submit(event) {
     event.preventDefault();
 
-    if (!diagnostic) return;
+    if (!diagnostic?.questions?.length) return;
 
     if (
       Object.keys(answers).length <
@@ -146,6 +148,7 @@ export default function Diagnostic() {
     );
   }
 
+  if (!diagnostic?.questions?.length) return <section className="card"><h2>{l("Тест сұрақтары әлі жоқ","No diagnostic questions yet","Вопросов пока нет")}</h2><Link to={"/courses/"+courseId}>{l("Пәнге өту және материал дайындау","Open course and prepare materials","Открыть предмет и подготовить материалы")}</Link></section>;
   if (result) {
     return (
       <DiagnosticResult
