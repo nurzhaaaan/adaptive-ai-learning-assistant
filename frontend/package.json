@@ -15,7 +15,11 @@
     "react": "latest",
     "react-chartjs-2": "latest",
     "react-dom": "latest",
-    "react-router-dom": "latest"
+    "react-router-dom": "latest",
+    "react-markdown": "^10.1.0",
+    "remark-math": "^6.0.0",
+    "rehype-katex": "^7.0.1",
+    "katex": "^0.16.22"
   },
   "devDependencies": {
     "vite": "latest"
