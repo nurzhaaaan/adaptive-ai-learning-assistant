@@ -1,4 +1,6 @@
+import {api} from '../api';
 import React, {
+  useEffect,
   useMemo,
   useState
 } from 'react';
@@ -106,6 +108,8 @@ export default function Layout() {
       ? adminNav
       : studentNav;
 
+  const [personalCourses,setPersonalCourses]=useState([]);
+  useEffect(()=>{let active=true;setPersonalCourses([]);api('/courses').then(cs=>{if(active)setPersonalCourses(cs)}).catch(()=>{});return()=>{active=false}},[user?.id,searchOpen]);
   const searchItems =
     useMemo(
       () => [
@@ -119,23 +123,14 @@ export default function Layout() {
                 : t("Бөлім")
           })
         ),
-        {
-          path: '/courses/1',
-          label: 'Java Programming',
-          type: t("Пән")
-        },
-        {
-          path: '/ai',
-          label: 'AI Tutor — Java',
-          type: 'AI'
-        },
+        ...personalCourses.map(c=>({path:'/courses/'+c.id,label:c.title,type:t('Пән')})),
         {
           path: '/analytics',
           label: 'Weak topics & mastery',
           type: t("Аналитика")
         }
       ],
-      [primaryNav, isAdmin, lang]
+      [primaryNav, isAdmin, lang,personalCourses]
     );
 
   const filtered =
@@ -204,15 +199,7 @@ export default function Layout() {
                   {t(label)}
                 </span>
 
-                {
-                  !isAdmin &&
-                  to === '/assignments' &&
-                  (
-                    <b className="nav-badge">
-                      3
-                    </b>
-                  )
-                }
+                
 
               </NavLink>
 
@@ -232,9 +219,7 @@ export default function Layout() {
             <NavLink to="/messages">
               <MessageSquareText size={20} />
               {t("Хабарламалар")}
-              <b className="nav-badge">
-                2
-              </b>
+              
             </NavLink>
           )}
 
@@ -288,7 +273,7 @@ export default function Layout() {
                 }
               >
                 <Bell size={21} />
-                <i />
+                
               </button>
 
               {notificationsOpen && (
@@ -323,46 +308,7 @@ export default function Layout() {
                       </button>
                     </>
                   ) : (
-                    <>
-                      <button
-                        onClick={() =>
-                          nav('/assignments')
-                        }
-                      >
-                        <strong>
-                          Java Quiz
-                        </strong>
-                        <small>
-                          {t("Ертең 23:59 дейін")}
-                        </small>
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          nav('/messages')
-                        }
-                      >
-                        <strong>
-                          {t("Жаңа хабарлама")}
-                        </strong>
-                        <small>
-                          {t("Оқытушы материал жіберді")}
-                        </small>
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          nav('/analytics')
-                        }
-                      >
-                        <strong>
-                          AI Recommendation
-                        </strong>
-                        <small>
-                          {t("OOP тақырыбын қайталау ұсынылды")}
-                        </small>
-                      </button>
-                    </>
+                    <p>{lang==='KZ'?'Жаңа хабарландыру жоқ':lang==='RU'?'Нет новых уведомлений':'No new notifications'}</p>
                   )}
 
                 </div>
