@@ -8,6 +8,7 @@ public class AcademicProfile {
  @Column(length=20,nullable=false) public String mode;
  @Column(length=200) public String university;
  @Column(length=160) public String major;
+ @Column(length=160) public String faculty;
  public Integer studyYear;
  @Column(length=300) public String goal;
  @ElementCollection
