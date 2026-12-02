@@ -42,8 +42,25 @@ public class SmartOnboardingController {
    var res=http.send(req,HttpResponse.BodyHandlers.ofString());
    if(res.statusCode()!=200){
     int code=res.statusCode();
-    System.err.println("Academic AI upstream HTTP status: "+code);
-    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,code==429?"AI provider quota or rate limit reached (429)":code==401||code==403?"AI provider rejected credentials (HTTP "+code+")":code==404?"AI model or endpoint not found (404)":"AI provider returned HTTP "+code);
+    String providerStatus="UNKNOWN", category="UNCLASSIFIED";
+    try {
+     JsonNode error=mapper.readTree(res.body()).path("error");
+     String status=error.path("status").asText("");
+     if(status.matches("[A-Z_]{1,60}"))providerStatus=status;
+     String message=error.path("message").asText("").toLowerCase(Locale.ROOT);
+     if(message.contains("api key")||message.contains("api_key"))category="API_KEY";
+     else if(message.contains("location")||message.contains("country")||message.contains("region"))category="REGION";
+     else if(message.contains("billing")||message.contains("paid tier"))category="BILLING";
+     else if(message.contains("model"))category="MODEL";
+     else if(message.contains("quota")||message.contains("rate limit"))category="QUOTA";
+     else if(message.contains("invalid")||message.contains("argument"))category="REQUEST_FORMAT";
+     for(JsonNode detail:error.path("details")){
+      String reason=detail.path("reason").asText("");
+      if(reason.matches("[A-Z_]{1,80}"))System.err.println("Academic AI provider reason: "+reason);
+     }
+    } catch(Exception ignored){}
+    System.err.println("Academic AI upstream HTTP status: "+code+"; provider status: "+providerStatus+"; category: "+category);
+    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,code==429?"AI provider quota or rate limit reached (429)":code==401||code==403?"AI provider rejected credentials (HTTP "+code+")":code==404?"AI model or endpoint not found (404)":"AI provider returned HTTP "+code+" ("+providerStatus+"; "+category+")");
    }
    JsonNode choice=mapper.readTree(res.body()).path("choices").path(0);
    String raw=choice.path("message").path("content").asText("").trim();
